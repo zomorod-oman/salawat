@@ -2,9 +2,12 @@ name: build-apk
 on: [push, workflow_dispatch]
 permissions:
   contents: write
+  pages: write
+  id-token: write
 jobs:
   apk:
     runs-on: ubuntu-latest
+    environment: github-pages
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,3 +25,7 @@ jobs:
       - run: gh release create "apk-${{ github.run_number }}" out/* --title "salawat ${{ github.run_number }}" --notes "update"
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
