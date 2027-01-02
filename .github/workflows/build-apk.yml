@@ -10,6 +10,8 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -17,7 +19,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: unzip -q "$(ls *.zip | head -n1)" -d app && bash app/ci.sh
+      - run: unzip -q "$(git -c core.quotepath=off log -1 --diff-filter=AM --name-only --format= -- '*.zip' | head -n1)" -d app && bash app/ci.sh
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           SUPA_URL: ${{ secrets.SUPA_URL }}
