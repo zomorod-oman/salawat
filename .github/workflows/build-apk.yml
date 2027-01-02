@@ -1,7 +1,5 @@
 name: build-apk
-on:
-  push:
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 permissions:
   contents: write
 jobs:
@@ -16,13 +14,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: unzip -q "$(ls *.zip | head -n1)" -d app
-      - run: npm ci --ignore-scripts && npx cap sync android
-        working-directory: app
-      - run: chmod +x gradlew && ./gradlew assembleDebug
-        working-directory: app/android
-      - run: |
-          cp app/android/app/build/outputs/apk/debug/app-debug.apk salawat.apk
-          gh release create "apk-${{ github.run_number }}" salawat.apk --title "salawat ${{ github.run_number }}" --notes "test build"
+      - run: unzip -q "$(ls *.zip | head -n1)" -d app && bash app/ci.sh
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          SUPA_URL: ${{ secrets.SUPA_URL }}
+          SUPA_KEY: ${{ secrets.SUPA_KEY }}
+      - run: gh release create "apk-${{ github.run_number }}" out/* --title "salawat ${{ github.run_number }}" --notes "update"
         env:
           GH_TOKEN: ${{ github.token }}
